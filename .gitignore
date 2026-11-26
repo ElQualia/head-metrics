@@ -1,0 +1,7 @@
+.work/
+bin/
+obj/
+artifacts/
+.vs/
+*.user
+GamePaths.props
