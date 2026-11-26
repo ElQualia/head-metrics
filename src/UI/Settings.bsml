@@ -1,14 +1,29 @@
-<vertical id="settings-content" spacing="0.5" pad-left="3" pad-right="3">
+<vertical id="settings-content" spacing="0.25" pad-left="3" pad-right="3">
   <toggle-setting text="Measure head movement" value="enabled" apply-on-change="true" />
   <toggle-setting text="Show results panel" value="show-panel" apply-on-change="true" />
   <toggle-setting text="Save results locally" value="save-results" apply-on-change="true" />
-  <slider-setting text="Panel left / right" value="panel-x" min="-4" max="4" increment="0.1"
-                  formatter="as-meters" apply-on-change="true" />
-  <slider-setting text="Panel down / up" value="panel-y" min="-2.8" max="1" increment="0.1"
-                  formatter="as-meters" apply-on-change="true" />
-  <slider-setting text="Panel near / far" value="panel-z" min="-0.7" max="0.7" increment="0.1"
-                  formatter="as-meters" apply-on-change="true" />
-  <slider-setting text="Panel size" value="panel-scale" min="0.7" max="1.3" increment="0.05"
-                  formatter="as-percent" apply-on-change="true" />
-  <button text="Reset panel placement" on-click="reset-placement" />
+  <toggle-setting text="Grab handle" value="show-handle" apply-on-change="true"
+                  hover-hint="Point at the right edge of the preview and hold the trigger to move or turn it." />
+  <settings-submenu text="Panel placement" default-color="#54CEF9">
+    <vertical id="placement-content" spacing="0.25" pad-left="3" pad-right="3">
+      <slider-setting id="position-x" text="Panel left / right" value="panel-x" min="-4" max="4" increment="0.1"
+                      formatter="as-meters" apply-on-change="true" set-event="placement-edit" />
+      <slider-setting id="position-y" text="Panel down / up" value="panel-y" min="-2.8" max="1" increment="0.1"
+                      formatter="as-meters" apply-on-change="true" set-event="placement-edit" />
+      <slider-setting id="position-z" text="Panel near / far" value="panel-z" min="-0.7" max="0.7" increment="0.1"
+                      formatter="as-meters" apply-on-change="true" set-event="placement-edit" />
+      <slider-setting text="Panel pitch" value="panel-pitch" min="-180" max="180" increment="1"
+                      formatter="as-degrees" apply-on-change="true" set-event="placement-edit" />
+      <slider-setting text="Panel yaw" value="panel-yaw" min="-180" max="180" increment="1"
+                      formatter="as-degrees" apply-on-change="true" set-event="placement-edit" />
+      <slider-setting text="Panel roll" value="panel-roll" min="-180" max="180" increment="1"
+                      formatter="as-degrees" apply-on-change="true" set-event="placement-edit" />
+      <slider-setting text="Panel size" value="panel-scale" min="0.7" max="1.3" increment="0.05"
+                      formatter="as-percent" apply-on-change="true" set-event="placement-edit" />
+      <horizontal spacing="1">
+        <button text="Back" click-event="back" />
+        <button text="Reset panel placement" on-click="reset-placement" />
+      </horizontal>
+    </vertical>
+  </settings-submenu>
 </vertical>
