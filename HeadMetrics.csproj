@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <GameVersion Condition="'$(GameVersion)' == ''">1.40.8</GameVersion>
+  </PropertyGroup>
+  <Import Project="GamePaths.props" Condition="Exists('GamePaths.props')" />
+  <PropertyGroup>
+    <GameDir Condition="'$(GameDir)' == '' and '$(BSManagerInstances)' != ''">$(BSManagerInstances)/$(GameVersion)</GameDir>
+    <ManagedDir>$(GameDir)/Beat Saber_Data/Managed</ManagedDir>
+    <PluginDir Condition="'$(PluginDir)' == ''">$(GameDir)/Plugins</PluginDir>
+    <TargetFramework>net48</TargetFramework>
+    <TargetFramework Condition="$([MSBuild]::VersionLessThan('$(GameVersion)', '1.29.4'))">net472</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <Version>0.1.0</Version>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <OutputPath>bin/$(Configuration)/$(GameVersion)/</OutputPath>
+    <IntermediateOutputPath>obj/$(Configuration)/$(GameVersion)/</IntermediateOutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DefineConstants Condition="$([MSBuild]::VersionLessThan('$(GameVersion)', '1.29.4'))">$(DefineConstants);BS_UNITY_2019</DefineConstants>
+    <DefineConstants Condition="!Exists('$(ManagedDir)/DataModels.dll')">$(DefineConstants);BS_LEGACY_LEVEL</DefineConstants>
+    <IpaMinimum Condition="'$(TargetFramework)' == 'net472'">^4.2.2</IpaMinimum>
+    <IpaMinimum Condition="'$(IpaMinimum)' == ''">^4.3.0</IpaMinimum>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+    <EmbeddedResource Include="src/UI/Settings.bsml" LogicalName="HeadMetrics.UI.Settings.bsml" />
+    <EmbeddedResource Include="$(IntermediateOutputPath)manifest.json" LogicalName="HeadMetrics.manifest.json" />
+    <GameAssembly Include="Main;Core;GameplayCore;BeatmapCore;HMLib;HMUI;UnityEngine;UnityEngine.CoreModule;UnityEngine.UIModule;UnityEngine.UI;UnityEngine.VRModule;UnityEngine.XRModule;UnityEngine.SubsystemsModule;Unity.TextMeshPro" />
+    <GameAssembly Include="BGLib.AppFlow" Condition="Exists('$(ManagedDir)/BGLib.AppFlow.dll')" />
+    <GameAssembly Include="BGLib.UnityExtension" Condition="Exists('$(ManagedDir)/BGLib.UnityExtension.dll')" />
+    <GameAssembly Include="DataModels" Condition="Exists('$(ManagedDir)/DataModels.dll')" />
+    <GameAssembly Include="BeatSaber.ViewSystem" Condition="Exists('$(ManagedDir)/BeatSaber.ViewSystem.dll')" />
+    <Reference Include="@(GameAssembly->'$(ManagedDir)/%(Identity).dll')" Private="false" />
+    <Reference Include="IPA.Loader" HintPath="$(ManagedDir)/IPA.Loader.dll" Private="false" />
+    <Reference Include="BSML" HintPath="$(PluginDir)/BSML.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(GameDir)/Libs/0Harmony.dll" Private="false" />
+    <Reference Include="Newtonsoft.Json" HintPath="$(GameDir)/Libs/Newtonsoft.Json.dll" Private="false" />
+  </ItemGroup>
+  <Target Name="CheckGameReferences" BeforeTargets="ResolveAssemblyReferences">
+    <PropertyGroup>
+      <VersionMarker Condition="Exists('$(GameDir)/version.txt')">$(GameDir)/version.txt</VersionMarker>
+      <VersionMarker Condition="Exists('$(GameDir)/BeatSaberVersion.txt')">$(GameDir)/BeatSaberVersion.txt</VersionMarker>
+      <InstalledVersion Condition="'$(VersionMarker)' != ''">$([System.IO.File]::ReadAllText('$(VersionMarker)').Trim().Split('_')[0])</InstalledVersion>
+    </PropertyGroup>
+    <Error Condition="'$(InstalledVersion)' != '' and '$(InstalledVersion)' != '$(GameVersion)'" Text="GameDir contains Beat Saber $(InstalledVersion), but GameVersion is $(GameVersion)." />
+    <Error Condition="$([MSBuild]::VersionLessThan('$(GameVersion)', '1.29.1')) or $([MSBuild]::VersionGreaterThan('$(GameVersion)', '1.40.8'))" Text="GameVersion must be between 1.29.1 and 1.40.8." />
+    <Error Condition="!Exists('$(ManagedDir)/Main.dll')" Text="Set GameDir to the Beat Saber $(GameVersion) directory, or set BSManagerInstances to the parent of your version directories. See README.md." />
+    <Error Condition="!Exists('$(PluginDir)/BSML.dll') or !Exists('$(ManagedDir)/IPA.Loader.dll') or !Exists('$(GameDir)/Libs/0Harmony.dll') or !Exists('$(GameDir)/Libs/Newtonsoft.Json.dll')" Text="Install BSIPA and BeatSaberMarkupLanguage for Beat Saber $(GameVersion). See README.md for reference-only builds." />
+  </Target>
+  <Target Name="GeneratePluginManifest" BeforeTargets="PrepareResources">
+    <GetAssemblyIdentity AssemblyFiles="$(PluginDir)/BSML.dll">
+      <Output TaskParameter="Assemblies" ItemName="BsmlIdentity" />
+    </GetAssemblyIdentity>
+    <PropertyGroup>
+      <BsmlMinimum>^$([System.Version]::Parse('%(BsmlIdentity.Version)').ToString(3))</BsmlMinimum>
+      <ManifestText>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/src/manifest.json').Replace('@VERSION@','$(Version)').Replace('@GAME@','$(GameVersion)').Replace('@IPA@','$(IpaMinimum)').Replace('@BSML@','$(BsmlMinimum)'))</ManifestText>
+    </PropertyGroup>
+    <MakeDir Directories="$(IntermediateOutputPath)" />
+    <WriteLinesToFile File="$(IntermediateOutputPath)manifest.json" Lines="$(ManifestText)" Overwrite="true" WriteOnlyWhenDifferent="true" Encoding="UTF-8" />
+  </Target>
+</Project>

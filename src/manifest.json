@@ -1,0 +1,12 @@
+{
+  "id": "HeadMetrics",
+  "name": "HeadMetrics",
+  "author": "HeadMetrics contributors",
+  "version": "@VERSION@",
+  "gameVersion": "@GAME@",
+  "description": "Headset posture and play-area position on the solo results screen.",
+  "dependsOn": {
+    "BSIPA": "@IPA@",
+    "BeatSaberMarkupLanguage": "@BSML@"
+  }
+}
