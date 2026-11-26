@@ -17,7 +17,7 @@ namespace HeadMetrics.UI
 
             var center = graphic.Size * 0.5f;
             graphic.Line(new Vector2(0.6f, center.y), new Vector2(graphic.Size.x - 0.6f, center.y),
-                0.18f, ResultsPanel.Reference);
+                0.18f, ResultsPanelContent.Reference);
             var rotation = Quaternion.Euler(0f, 0f, -(float)roll.Value);
             Vector2 Rotate(float x, float y) => center + (Vector2)(rotation * new Vector3(x, y, 0f));
 
@@ -28,11 +28,11 @@ namespace HeadMetrics.UI
                 Rotate(4.3f, 2.6f), Rotate(-4.3f, 2.6f), Rotate(-5.4f, 1.5f), Rotate(-5.4f, -1.5f)
             };
             for (var index = 1; index < outline.Length; index++)
-                graphic.Line(outline[index - 1], outline[index], 0.35f, ResultsPanel.Accent);
+                graphic.Line(outline[index - 1], outline[index], 0.35f, ResultsPanelContent.Accent);
 
-            graphic.Line(Rotate(-4.0f, 0.5f), Rotate(4.0f, 0.5f), 0.23f, ResultsPanel.Accent);
-            graphic.Line(Rotate(-7.0f, 0.4f), Rotate(-5.4f, 0.4f), 0.40f, ResultsPanel.Accent);
-            graphic.Line(Rotate(5.4f, 0.4f), Rotate(7.0f, 0.4f), 0.40f, ResultsPanel.Accent);
+            graphic.Line(Rotate(-4.0f, 0.5f), Rotate(4.0f, 0.5f), 0.23f, ResultsPanelContent.Accent);
+            graphic.Line(Rotate(-7.0f, 0.4f), Rotate(-5.4f, 0.4f), 0.40f, ResultsPanelContent.Accent);
+            graphic.Line(Rotate(5.4f, 0.4f), Rotate(7.0f, 0.4f), 0.40f, ResultsPanelContent.Accent);
             graphic.SetVerticesDirty();
         }
 
@@ -61,12 +61,12 @@ namespace HeadMetrics.UI
                 duration > 0d ? Mathf.Lerp(0.3f, size.x - 0.3f, (float)(series[index].Seconds / duration)) : 0.3f,
                 Y(angle(series[index]).GetValueOrDefault()));
 
-            graphic.Line(new Vector2(0f, Y(0d)), new Vector2(size.x, Y(0d)), 0.16f, ResultsPanel.Reference);
+            graphic.Line(new Vector2(0f, Y(0d)), new Vector2(size.x, Y(0d)), 0.16f, ResultsPanelContent.Reference);
             if (mean.HasValue)
             {
                 var y = Y(mean.Value);
                 for (var x = 0f; x < size.x; x += 2f)
-                    graphic.Line(new Vector2(x, y), new Vector2(Mathf.Min(x + 1f, size.x), y), 0.22f, ResultsPanel.Secondary);
+                    graphic.Line(new Vector2(x, y), new Vector2(Mathf.Min(x + 1f, size.x), y), 0.22f, ResultsPanelContent.Secondary);
             }
 
             var previous = -1;
@@ -78,7 +78,7 @@ namespace HeadMetrics.UI
 
                 var joinsPrevious = CanJoin(previous, bin.First, series, angle);
                 if (joinsPrevious)
-                    graphic.Line(Position(previous), Position(bin.First), 0.23f, ResultsPanel.Accent);
+                    graphic.Line(Position(previous), Position(bin.First), 0.23f, ResultsPanelContent.Accent);
 
                 indices[0] = bin.First;
                 indices[1] = bin.Low;
@@ -92,9 +92,9 @@ namespace HeadMetrics.UI
 
                     var position = Position(indices[index]);
                     if (index > 0 && bin.Continuous)
-                        graphic.Line(Position(indices[index - 1]), position, 0.23f, ResultsPanel.Accent);
+                        graphic.Line(Position(indices[index - 1]), position, 0.23f, ResultsPanelContent.Accent);
                     else if (!bin.Continuous || (bin.First == bin.Last && !joinsPrevious))
-                        graphic.Diamond(position, 0.18f, ResultsPanel.Accent);
+                        graphic.Diamond(position, 0.18f, ResultsPanelContent.Accent);
                 }
 
                 previous = bin.Last;
@@ -151,19 +151,18 @@ namespace HeadMetrics.UI
                 var from = Position(x, z);
                 var to = Position(Math.Min(x + stride, maxX), Math.Min(z + stride, maxZ));
                 var intensity = (float)Math.Sqrt(entry.Value / longest);
-                var low = new Color32(42, 76, 61, 255);
-                graphic.Box(from.x, from.y, to.x - from.x, to.y - from.y, Color32.Lerp(low, ResultsPanel.Accent, intensity));
+                graphic.Box(from.x, from.y, to.x - from.x, to.y - from.y,
+                    Color32.Lerp(ResultsPanelContent.HeatmapLow, ResultsPanelContent.Accent, intensity));
             }
 
             var center = Position(0d, 0d);
-            var centerColor = new Color32(197, 211, 210, 255);
-            graphic.Line(center - Vector2.right * 0.75f, center + Vector2.right * 0.75f, 0.20f, centerColor);
-            graphic.Line(center - Vector2.up * 0.75f, center + Vector2.up * 0.75f, 0.20f, centerColor);
+            graphic.Line(center - Vector2.right * 0.75f, center + Vector2.right * 0.75f, 0.20f, ResultsPanelContent.Secondary);
+            graphic.Line(center - Vector2.up * 0.75f, center + Vector2.up * 0.75f, 0.20f, ResultsPanelContent.Secondary);
             if (meanX.HasValue && meanZ.HasValue)
             {
                 var mean = Position(meanX.Value / map.CellSizeMeters, meanZ.Value / map.CellSizeMeters);
                 graphic.Diamond(mean, 0.58f, new Color32(17, 23, 24, 255));
-                graphic.Diamond(mean, 0.41f, new Color32(243, 248, 247, 255));
+                graphic.Diamond(mean, 0.41f, ResultsPanelContent.Primary);
             }
 
             graphic.SetVerticesDirty();

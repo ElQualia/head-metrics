@@ -1,23 +1,33 @@
 # HeadMetrics
 
-PC 版 Beat Saber で、頭がどちらに何度傾いたか、プレイエリアのどこに長く立っていたかを測る BSIPA MOD です。Solo・Practice・Party・Campaign の楽曲を対象に、クリアまたは失敗するとリザルト画面の右側に姿勢・位置・時系列グラフが表示されます。
+PC 版 Beat Saber で、頭がどちらに何度傾いたか、プレイエリアのどこに長く立っていたかを測る BSIPA MOD です。Solo・Practice・Party・Campaign の楽曲を対象に、クリアまたは失敗するとリザルト画面の右上に姿勢・位置・時系列グラフが表示されます。BeatSaviorUI と併用すると、そのスコアグラフの上に並びます。
 
-![テスト用の姿勢データを使ったゲーム内表示。平均 Roll は右に 6.8°。下段に3軸の角度グラフと位置ヒートマップがあります。](docs/results-panel.png)
+![ゲーム内のリザルト。テスト用の姿勢入力では平均 Roll は右に 7.9°。下段に3軸の角度グラフと位置ヒートマップが並びます。](docs/results-panel.png)
+
+[BeatSaviorUI と併用したリザルト画面の配置を見る](docs/results-layout.png)
 
 ## インストール
 
 1. BSManager などで、使うゲームのバージョンに対応した **BSIPA** と **BeatSaberMarkupLanguage (BSML)** をインストールします。
-2. Beat Saber を終了し、ゲームのバージョンと一致する `HeadMetrics-v0.1.0-bs<バージョン>.zip` を `Beat Saber.exe` と同じフォルダーに展開します。配置先は `Plugins/HeadMetrics.dll` です。
+2. Beat Saber を終了し、ゲームのバージョンと一致する `HeadMetrics-v0.2.0-bs<バージョン>.zip` を `Beat Saber.exe` と同じフォルダーに展開します。配置先は `Plugins/HeadMetrics.dll` です。
 3. ゲームを起動してソロで1曲プレイします。測定は自動で始まります。リトライすると新しい測定になり、途中でメニューへ戻ったプレイは破棄されます。
 
-**Options → Mod Settings → HeadMetrics** で測定、パネル表示、JSON 保存を個別に切り替えられます。初期設定はすべてオンです。他の MOD の表示と重なる場合は、同じ画面でパネルの左右・上下・奥行きと大きさを調整できます。設定は次回の起動にも引き継がれます。
+**Options → Mod Settings → HeadMetrics** で測定、リザルト表示、JSON 保存を個別に切り替えられます。初期設定はすべてオンです。
+
+### パネルの位置を調整する
+
+HeadMetrics の設定を開くと、右上に **HeadMetrics Preview** が表示されます。初回プレイ前から使えます。プレビューを見ながら、左右・上下・奥行きのスライダーで位置を、**Panel size** で大きさを調整してください。パネルの向きは固定です。**Reset panel placement** で元の位置とサイズに戻せます。
+
+プレビューを設定画面の前に置くと、スライダーを読めるように表示が薄くなります。設定を閉じるとプレビューが消えます。次のリザルトには調整した配置が使われ、ゲームを再起動しても引き継がれます。
+
+![HeadMetrics の設定画面。中央のスライダーで、右上のサンプルパネルの位置とサイズを調整できます。](docs/settings-preview.png)
 
 ## 結果の読み方
 
 | 表示 | 意味 |
 | --- | --- |
 | Mean roll | 頭を右または左に傾けた角度の平均。HMD の絵もこの角度に傾きます。 |
-| Mean absolute / SD | 傾いた大きさの平均と、傾きのばらつき。左右に同じだけ傾くと Mean roll は 0° に近づいても、絶対値平均には傾いた量が残ります。 |
+| Mean absolute / Roll deviation | 傾いた大きさの平均と、Roll の標準偏差。左右に同じだけ傾くと Mean roll は 0° に近づいても、絶対値平均には傾いた量が残ります。 |
 | Pitch / Yaw | 上下を向く角度と、プレイエリアの正面から左右を向く角度。 |
 | Left / right・HMD height・Front / back | プレイエリア基準の平均位置（cm）。HMD height は床からヘッドセットまでの高さです。床基準を確認できた区間がなければ Unavailable と表示します。 |
 | Head angles | 楽曲開始からの経過時間に沿った Roll・Pitch・Yaw。各段の角度目盛り、平均線、0° の基準線で比較できます。 |
@@ -86,6 +96,6 @@ DLL は `bin/Release/<バージョン>/`、配布 ZIP は `artifacts/` に出力
 
 **動作確認の範囲**
 
-- 1.34.2 と 1.40.8 のデスクトップ起動で、設定7項目の読み込み、トグルの反映、パネルの描画と非表示、JSON 保存を確認しました。
+- 1.34.2 と 1.40.8 のデスクトップ起動で、設定プレビューの移動・拡縮・リセット、再起動後の設定復元、Practice のリザルトとプレビューの配置の一致を確認しました。1.40.8 では BeatSaviorUI 1.0.3 と同時に表示しました。
 - 1.40.8 ではテスト用の一定姿勢（右傾斜 10°）を入力して楽曲を再生し、Practice のクリア・失敗、ポーズと再開、Campaign の失敗、対応するリザルト画面での表示を確認しました。
 - 実 HMD での OpenXR・旧 VR バックエンドの追跡、Room Adjust 適用後の実測値、VR 内での距離感は未確認です。BeatLeader・ScoreSaber のリプレイ除外は各 MOD のフックと状態を調査して実装し、実際のリプレイ再生は未検証です。
